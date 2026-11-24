@@ -20,7 +20,7 @@ SMALL_TALK = {
     "greeting": {
         "keywords": [
             "hello", "hi", "salut", "bonjour",
-            "salam", "slm", "مرحبا", "السلام عليكم"
+            "salam", "slm", "مرحبا", "السلام عليكم","heyyy",
         ],
         "answer": (
             "Hello! I am the university IT support bot. "
