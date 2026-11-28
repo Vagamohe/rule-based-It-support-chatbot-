@@ -16,41 +16,6 @@ UNMATCHED_FILE = "unmatched.txt"
 # 2. KNOWLEDGE BASE: one entry per IT problem
 #    keywords = words students may write (English / French / Arabic)
 # ------------------------------------------------------------
-SMALL_TALK = {
-    "greeting": {
-        "keywords": [
-            "hello", "hi", "salut", "bonjour",
-            "salam", "slm", "مرحبا", "السلام عليكم","heyyy",
-        ],
-        "answer": (
-            "Hello! I am the university IT support bot. "
-            "What is your problem?"
-        )
-    },
-
-    "thanks": {
-        "keywords": ["thanks", "thank you", "merci", "شكرا"],
-        "answer": "You're welcome! Type another problem anytime."
-    },
-
-    "help": {
-        "keywords": ["help", "menu", "aide", "مساعدة"],
-        "answer": (
-            "I can help with:\n"
-            "- Wi-Fi\n"
-            "- Passwords\n"
-            "- University email\n"
-            "- Moodle\n"
-            "- Student portal (PROGRES)\n"
-            "- Printers\n"
-            "- Software installation"
-        )
-    }
-}
-
-YES = ["yes", "y", "oui", "ok", "solved", "نعم"]
-NO = ["no", "n", "non", "not", "لا"]
-
 
 # FastAPI endpoint for the Java interface
 app = FastAPI(title="University IT Support Chatbot")
@@ -66,10 +31,13 @@ SESSIONS = {}
 SESSION_LOCK = threading.Lock()
 
 
+def normalize_text(text):
+    text = text.lower().strip()
+    return re.sub(r'(.)\1{2,}', r'\1\1', text)
 
 def matches_keyword(user, keyword):
-    user = user.lower().strip()
-    keyword = keyword.lower().strip()
+    user = normalize_text(user)
+    keyword = normalize_text(keyword)
 
     if not user or not keyword:
         return False
