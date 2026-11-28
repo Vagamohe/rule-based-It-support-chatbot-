@@ -19,8 +19,13 @@ UNMATCHED_FILE = "unmatched.txt"
 SMALL_TALK = {
     "greeting": {
         "keywords": [
-            "hello", "hi", "salut", "bonjour",
-            "salam", "slm", "مرحبا", "السلام عليكم","heyyy",
+            "hello", "helloo", "hellooo",
+            "hi", "hii", "hiii",
+            "hey", "heyy", "heyyy", "heyii", "heyiii",
+            "salut", "saluut",
+            "bonjour", "bonjouur",
+            "salam", "slm",
+            "مرحبا", "أهلا", "السلام عليكم"
         ],
         "answer": (
             "Hello! I am the university IT support bot. "
@@ -29,12 +34,24 @@ SMALL_TALK = {
     },
 
     "thanks": {
-        "keywords": ["thanks", "thank you", "merci", "شكرا"],
-        "answer": "You're welcome! Type another problem anytime."
+        "keywords": [
+            "thanks", "thank you", "thankyou",
+            "thx", "ty",
+            "merci", "mercii",
+            "شكرا", "شكرا جزيلا"
+        ],
+        "answer": (
+            "You're welcome! Type another problem anytime."
+        )
     },
 
     "help": {
-        "keywords": ["help", "menu", "aide", "مساعدة"],
+        "keywords": [
+            "help", "menu", "support",
+            "what can you do", "what can you help with",
+            "aide", "aidez-moi",
+            "مساعدة", "ساعدني"
+        ],
         "answer": (
             "I can help with:\n"
             "- Wi-Fi\n"
@@ -45,12 +62,33 @@ SMALL_TALK = {
             "- Printers\n"
             "- Software installation"
         )
+    },
+
+    "goodbye": {
+        "keywords": [
+            "bye", "goodbye", "see you",
+            "good night", "goodbye bot",
+            "au revoir", "à bientôt",
+            "مع السلامة", "إلى اللقاء"
+        ],
+        "answer": (
+            "Goodbye! Feel free to contact me whenever you need IT support."
+        )
+    },
+
+    "how_are_you": {
+        "keywords": [
+            "how are you", "how are u",
+            "how are you doing",
+            "ça va", "comment ça va",
+            "كيف حالك"
+        ],
+        "answer": (
+            "I'm doing well, thank you! "
+            "How can I help you with your IT problem?"
+        )
     }
 }
-
-YES = ["yes", "y", "oui", "ok", "solved", "نعم"]
-NO = ["no", "n", "non", "not", "لا"]
-
 
 # FastAPI endpoint for the Java interface
 app = FastAPI(title="University IT Support Chatbot")
@@ -66,29 +104,32 @@ SESSIONS = {}
 SESSION_LOCK = threading.Lock()
 
 
+def normalize_text(text):
+    text = text.lower().strip()
+    text = re.sub(r'(.)\1{2,}', r'\1\1', text)
+
+    return text
+
 
 def matches_keyword(user, keyword):
-    user = user.lower().strip()
-    keyword = keyword.lower().strip()
+    user = normalize_text(user)
+    keyword = normalize_text(keyword)
 
     if not user or not keyword:
         return False
 
-    # Normalize hyphens and split into words
     user_words = re.findall(r"\w+", user)
     keyword_words = re.findall(r"\w+", keyword)
 
     if not user_words or not keyword_words:
         return False
 
-    # Check each word in the user's message
     for word in user_words:
         for key in keyword_words:
-            # Exact match or incomplete word
+
             if len(word) >= 2 and key.startswith(word):
                 return True
 
-            # Typo matching, e.g. moddle -> moodle
             if len(word) >= 4 and SequenceMatcher(
                 None, word, key
             ).ratio() >= 0.75:
@@ -107,37 +148,7 @@ def get_response(message, session_id):
             session_id,
             {"awaiting_resolution": False}
         )
-
-        # Exit
-        if user in ["exit", "quit", "bye"]:
-            state["awaiting_resolution"] = False
-            return "Goodbye!"
-
-        # Handle yes/no answers
-        if state["awaiting_resolution"]:
-
-            if user in YES:
-                state["awaiting_resolution"] = False
-                return "Great! Glad I could help."
-
-            if user in NO:
-                state["awaiting_resolution"] = False
-                return (
-                    "Please contact our IT office:\n" + CONTACT
-                )
-
-            # Treat other messages as new questions
-            state["awaiting_resolution"] = False
-
-        # 1. Find small talk
-        for category, data in SMALL_TALK.items():
-            if any(
-                matches_keyword(user, word)
-                for word in data["keywords"]
-            ):
-                return data["answer"]
-
-        # 2. Search for an IT problem in Prolog
+        # 2. Search for an IT problem and small talk in Prolog
         for fact in prolog.query("problem(Keyword, Answer)"):
 
             keyword = str(fact["Keyword"])
@@ -151,6 +162,14 @@ def get_response(message, session_id):
                  answer = answer.decode("utf-8").strip()
                 elif isinstance(answer, str):
                  answer = answer.strip()
+                 keys=SMALL_TALK.keys
+                 for user1 in  SMALL_TALK:
+                     for key in keys:
+                         if SMALL_TALK[key]["keywords"] in user1:
+                             return answer
+                         else:
+                             break
+                     break
                 return (
                     answer
                     + "\n\nIs your problem solved? Reply yes or no."
