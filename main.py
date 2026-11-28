@@ -128,16 +128,7 @@ def get_response(message, session_id):
 
             # Treat other messages as new questions
             state["awaiting_resolution"] = False
-
-        # 1. Find small talk
-        for category, data in SMALL_TALK.items():
-            if any(
-                matches_keyword(user, word)
-                for word in data["keywords"]
-            ):
-                return data["answer"]
-
-        # 2. Search for an IT problem in Prolog
+        # 2. Search for an IT problem and small talk in Prolog
         for fact in prolog.query("problem(Keyword, Answer)"):
 
             keyword = str(fact["Keyword"])
