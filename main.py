@@ -33,7 +33,7 @@ SESSION_LOCK = threading.Lock()
 
 def normalize_text(text):
     text = text.lower().strip()
-    return re.sub(r'(.)\1{2,}', r'\1\1', text)
+    return text
 
 
 def matches_keyword(user, keyword):
