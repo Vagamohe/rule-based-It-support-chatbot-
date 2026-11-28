@@ -35,6 +35,7 @@ def normalize_text(text):
     text = text.lower().strip()
     return re.sub(r'(.)\1{2,}', r'\1\1', text)
 
+
 def matches_keyword(user, keyword):
     user = normalize_text(user)
     keyword = normalize_text(keyword)
@@ -42,21 +43,18 @@ def matches_keyword(user, keyword):
     if not user or not keyword:
         return False
 
-    # Normalize hyphens and split into words
     user_words = re.findall(r"\w+", user)
     keyword_words = re.findall(r"\w+", keyword)
 
     if not user_words or not keyword_words:
         return False
 
-    # Check each word in the user's message
     for word in user_words:
         for key in keyword_words:
-            # Exact match or incomplete word
+
             if len(word) >= 2 and key.startswith(word):
                 return True
 
-            # Typo matching, e.g. moddle -> moodle
             if len(word) >= 4 and SequenceMatcher(
                 None, word, key
             ).ratio() >= 0.75:
