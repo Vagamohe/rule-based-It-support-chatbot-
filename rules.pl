@@ -922,7 +922,7 @@ problem(salam, 'Hello! I am the university IT support bot. What is your problem?
 problem(slm, 'Hello! I am the university IT support bot. What is your problem?').
 problem('مرحبا', 'Hello! I am the university IT support bot. What is your problem?').
 problem('السلام عليكم', 'Hello! I am the university IT support bot. What is your problem?').
-problem(heyyy, 'Hello! I am the university IT support bot. What is your problem?').
+problem(hey, 'Hello! I am the university IT support bot. What is your problem?').
 % ---------- THANKS ----------
 
 problem(thanks, 'You are welcome! Type another problem anytime.').
