@@ -911,7 +911,72 @@ Please describe:
 3. What error message appeared?
 4. When did the problem start?
 For direct assistance, contact the university IT office.').
-problem(aide, 'IT support:
-Please describe your technical problem, the application involved, and any error message you received. You can also contact the university IT office.').
-problem(fuck, 'do not use any bad word 
-if you not satisfied by my answer i will do my best to help you').
+
+% ---------- GREETINGS ----------
+
+problem(hello, 'Hello! I am the university IT support bot. What is your problem?').
+problem(hi, 'Hello! I am the university IT support bot. What is your problem?').
+problem(salut, 'Hello! I am the university IT support bot. What is your problem?').
+problem(bonjour, 'Hello! I am the university IT support bot. What is your problem?').
+problem(salam, 'Hello! I am the university IT support bot. What is your problem?').
+problem(slm, 'Hello! I am the university IT support bot. What is your problem?').
+problem('مرحبا', 'Hello! I am the university IT support bot. What is your problem?').
+problem('السلام عليكم', 'Hello! I am the university IT support bot. What is your problem?').
+problem(heyyy, 'Hello! I am the university IT support bot. What is your problem?').
+% ---------- THANKS ----------
+
+problem(thanks, 'You are welcome! Type another problem anytime.').
+problem('thank you', 'You are welcome! Type another problem anytime.').
+problem(merci, 'You are welcome! Type another problem anytime.').
+problem('شكرا', 'You are welcome! Type another problem anytime.').
+% ---------- HELP MENU ----------
+
+problem(help, 'I can help with:
+- Wi-Fi
+- Passwords
+- University email
+- Moodle
+- Student portal (PROGRES)
+- Printers
+- Software installation.').
+
+problem(menu, 'I can help with:
+- Wi-Fi
+- Passwords
+- University email
+- Moodle
+- Student portal (PROGRES)
+- Printers
+- Software installation.').
+
+problem(aide, 'I can help with:
+- Wi-Fi
+- Passwords
+- University email
+- Moodle
+- Student portal (PROGRES)
+- Printers
+- Software installation.').
+
+problem('مساعدة', 'I can help with:
+- Wi-Fi
+- Passwords
+- University email
+- Moodle
+- Student portal (PROGRES)
+- Printers
+- Software installation.').
+% ---------- YES / NO ----------
+
+problem(yes, 'Great! I am glad your problem is solved. Do you need help with anything else?').
+problem(y, 'Great! I am glad your problem is solved. Do you need help with anything else?').
+problem(oui, 'Great! I am glad your problem is solved. Do you need help with anything else?').
+problem(ok, 'Great! I am glad your problem is solved. Do you need help with anything else?').
+problem(solved, 'Great! I am glad your problem is solved. Do you need help with anything else?').
+problem('نعم', 'Great! I am glad your problem is solved. Do you need help with anything else?').
+
+problem(no, 'I understand. Please describe what is still not working.').
+problem(n, 'I understand. Please describe what is still not working.').
+problem(non, 'I understand. Please describe what is still not working.').
+problem(not, 'I understand. Please describe what is still not working.').
+problem('لا', 'I understand. Please describe what is still not working.').
