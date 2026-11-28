@@ -17,6 +17,7 @@ UNMATCHED_FILE = "unmatched.txt"
 #    keywords = words students may write (English / French / Arabic)
 # ------------------------------------------------------------
 
+
 # FastAPI endpoint for the Java interface
 app = FastAPI(title="University IT Support Chatbot")
 prolog = Prolog()
@@ -33,6 +34,8 @@ SESSION_LOCK = threading.Lock()
 
 def normalize_text(text):
     text = text.lower().strip()
+    text = re.sub(r'(.)\1{2,}', r'\1\1', text)
+
     return text
 
 
@@ -73,27 +76,6 @@ def get_response(message, session_id):
             session_id,
             {"awaiting_resolution": False}
         )
-
-        # Exit
-        if user in ["exit", "quit", "bye"]:
-            state["awaiting_resolution"] = False
-            return "Goodbye!"
-
-        # Handle yes/no answers
-        if state["awaiting_resolution"]:
-
-            if user in YES:
-                state["awaiting_resolution"] = False
-                return "Great! Glad I could help."
-
-            if user in NO:
-                state["awaiting_resolution"] = False
-                return (
-                    "Please contact our IT office:\n" + CONTACT
-                )
-
-            # Treat other messages as new questions
-            state["awaiting_resolution"] = False
         # 2. Search for an IT problem and small talk in Prolog
         for fact in prolog.query("problem(Keyword, Answer)"):
 
