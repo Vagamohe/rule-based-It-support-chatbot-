@@ -89,6 +89,8 @@ SMALL_TALK = {
         )
     }
 }
+YES=['YES','yes','yEs','ye','oui','نعم','اجل','si']
+NO=['NO','no','No','n','non','لا',]
 
 # FastAPI endpoint for the Java interface
 app = FastAPI(title="University IT Support Chatbot")
