@@ -113,31 +113,48 @@ def normalize_text(text):
     return text
 
 
-def matches_keyword(user, keyword):
-    user = normalize_text(user)
+# Common words that must never trigger an answer alone.
+STOP_WORDS = {
+    "not", "no", "can", "you", "your", "u", "how", "what", "my", "me", "is", "are", "the", "a", "an",
+    "to", "do", "does", "did", "it", "i", "of", "in", "on", "at", "and", "or", "with", "for", "this", "that",
+    "le", "la", "les", "de", "du", "des", "un", "une", "mon", "ma", "mes", "ne", "pas", "je", "j", "ai", "est",
+    "et", "en", "l", "d", "n", "ya",
+    "لا", "في", "من", "على", "ما", "هل", "ال",
+}
+
+
+def words_of(text):
+    words = re.findall(r"\w+", normalize_text(text))
+    # Arabic: remove the article "ال" so "الواي" matches "واي"
+    return [w[2:] if w.startswith("ال") and len(w) > 4 else w for w in words]
+
+
+def keyword_score(user_words, keyword, whole_message):
+    """0 = no match. Higher = better match.
+    Rules: ALL words of the keyword must be found; exact words count double;
+    approximate (typo) matches need 4+ letters and similarity >= 0.8;
+    a single common word (no, not, you...) only counts if it is the whole message."""
     keyword = normalize_text(keyword)
+    if not keyword:
+        return 0
+    if whole_message == keyword:
+        return 1000
+    key_words = words_of(keyword)
+    if not key_words or (len(key_words) == 1 and key_words[0] in STOP_WORDS):
+        return 0
+    score = 0
+    for k in key_words:
+        best = 0
+        for w in user_words:
+            if w == k:
+                best = max(best, 2 * len(k))
+            elif len(w) >= 4 and len(k) >= 4 and SequenceMatcher(None, w, k).ratio() >= 0.8:
+                best = max(best, len(k))
+        if best == 0:
+            return 0
+        score += best
+    return score
 
-    if not user or not keyword:
-        return False
-
-    user_words = re.findall(r"\w+", user)
-    keyword_words = re.findall(r"\w+", keyword)
-
-    if not user_words or not keyword_words:
-        return False
-
-    for word in user_words:
-        for key in keyword_words:
-
-            if len(word) >= 2 and key.startswith(word):
-                return True
-
-            if len(word) >= 4 and SequenceMatcher(
-                None, word, key
-            ).ratio() >= 0.75:
-                return True
-
-    return False
 
 def get_response(message, session_id):
     user = normalize_text(message)
@@ -146,61 +163,54 @@ def get_response(message, session_id):
         return "Please type a message."
 
     with SESSION_LOCK:
-        state = SESSIONS.setdefault(
-            session_id,
-            {"awaiting_resolution": False}
-        )
+        state = SESSIONS.setdefault(session_id, {"awaiting_resolution": False})
 
-        # 1. Handle exit messages
+        # 1. Exit messages
         if user in ["exit", "quit", "bye"]:
             state["awaiting_resolution"] = False
             return "Goodbye!"
 
-        # 2. Handle yes/no answers
+        # 2. Yes / no answers
         if state["awaiting_resolution"]:
-
             if user in YES:
                 state["awaiting_resolution"] = False
                 return "Great! Glad I could help."
-
             if user in NO:
                 state["awaiting_resolution"] = False
                 return "Please contact our IT office:\n" + CONTACT
-
             state["awaiting_resolution"] = False
 
-        # 3. Search Python SMALL_TALK dictionary
-        for category, data in SMALL_TALK.items():
+        user_words = words_of(user)
+
+        # 3. Best small-talk match
+        talk_score, talk_answer = 0, None
+        for data in SMALL_TALK.values():
             for keyword in data["keywords"]:
+                s = keyword_score(user_words, keyword, user)
+                if s > talk_score:
+                    talk_score, talk_answer = s, data["answer"]
 
-                if matches_keyword(user, keyword):
-                    state["awaiting_resolution"] = False
-                    return data["answer"]
-
-        # 4. Search IT problems in Prolog
+        # 4. Best IT-problem match (the best score wins, not the first one)
+        fact_score, fact_answer = 0, None
         for fact in prolog.query("problem(Keyword, Answer)"):
+            s = keyword_score(user_words, str(fact["Keyword"]), user)
+            if s > fact_score:
+                fact_score, fact_answer = s, str(fact["Answer"]).strip()
 
-            keyword = str(fact["Keyword"])
+        if talk_score >= 1000 or (talk_score and not fact_score):
+            state["awaiting_resolution"] = False
+            return talk_answer
 
-            if matches_keyword(user, keyword):
+        if fact_score:
+            state["awaiting_resolution"] = True
+            return fact_answer + "\n\nIs your problem solved? Reply yes or no."
 
-                answer = str(fact["Answer"]).strip()
-
-                state["awaiting_resolution"] = True
-
-                return (
-                    answer
-                    + "\n\nIs your problem solved? Reply yes or no."
-                )
-
-        # 5. Save unrecognized messages
+        # 5. Save unrecognised messages
         with open(UNMATCHED_FILE, "a", encoding="utf-8") as file:
             file.write(user + "\n")
+        return "Sorry, I couldn't identify your problem. Please describe it differently."
 
-        return (
-            "Sorry, I couldn't identify your problem. "
-            "Please describe it differently."
-        )
+
 @app.post("/")
 def chat(request: ChatRequest):
     return {
